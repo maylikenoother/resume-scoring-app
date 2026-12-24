@@ -1,0 +1,76 @@
+{
+  "resource": {
+    "azurerm_private_dns_zone": {
+      "pg": {
+        "name": "cvreview.postgres.database.azure.com",
+        "resource_group_name": "${azurerm_resource_group.lab.name}",
+        "tags": "${local.tags}"
+      }
+    },
+    "azurerm_private_dns_zone_virtual_network_link": {
+      "pg": {
+        "name": "link-cv-review-dev",
+        "resource_group_name": "${azurerm_resource_group.lab.name}",
+        "private_dns_zone_name": "${azurerm_private_dns_zone.pg.name}",
+        "virtual_network_id": "${azurerm_virtual_network.lab.id}",
+        "registration_enabled": false,
+        "tags": "${local.tags}"
+      }
+    },
+    "azurerm_network_security_group": {
+      "pg": {
+        "name": "nsg-cv-review-postgres",
+        "resource_group_name": "${azurerm_resource_group.lab.name}",
+        "location": "${azurerm_resource_group.lab.location}",
+        "tags": "${local.tags}"
+      }
+    },
+    "azurerm_subnet_network_security_group_association": {
+      "pg": {
+        "subnet_id": "${azurerm_subnet.tier[\"data\"].id}",
+        "network_security_group_id": "${azurerm_network_security_group.pg.id}"
+      }
+    },
+    "azurerm_network_security_rule": {
+      "apps": {
+        "name": "allow-apps-postgres",
+        "priority": 100,
+        "direction": "Inbound",
+        "access": "Allow",
+        "protocol": "Tcp",
+        "source_port_range": "*",
+        "destination_port_range": "5432",
+        "source_address_prefix": "${azurerm_subnet.tier[\"apps\"].address_prefixes[0]}",
+        "destination_address_prefix": "${azurerm_subnet.tier[\"data\"].address_prefixes[0]}",
+        "resource_group_name": "${azurerm_resource_group.lab.name}",
+        "network_security_group_name": "${azurerm_network_security_group.pg.name}"
+      },
+      "data": {
+        "name": "allow-data-postgres",
+        "priority": 110,
+        "direction": "Inbound",
+        "access": "Allow",
+        "protocol": "Tcp",
+        "source_port_range": "*",
+        "destination_port_range": "5432",
+        "source_address_prefix": "${azurerm_subnet.tier[\"data\"].address_prefixes[0]}",
+        "destination_address_prefix": "${azurerm_subnet.tier[\"data\"].address_prefixes[0]}",
+        "resource_group_name": "${azurerm_resource_group.lab.name}",
+        "network_security_group_name": "${azurerm_network_security_group.pg.name}"
+      },
+      "other": {
+        "name": "deny-other-postgres",
+        "priority": 120,
+        "direction": "Inbound",
+        "access": "Deny",
+        "protocol": "Tcp",
+        "source_port_range": "*",
+        "destination_port_range": "5432",
+        "source_address_prefix": "*",
+        "destination_address_prefix": "${azurerm_subnet.tier[\"data\"].address_prefixes[0]}",
+        "resource_group_name": "${azurerm_resource_group.lab.name}",
+        "network_security_group_name": "${azurerm_network_security_group.pg.name}"
+      }
+    }
+  }
+}

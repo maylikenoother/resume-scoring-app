@@ -1,0 +1,9 @@
+{
+  "port": 10000,
+  "autoMigrate": false,
+  "schema": "demo-002",
+  "expectedSchema": "demo-002",
+  "privateDns": true,
+  "tlsVerified": true,
+  "readiness": 200
+}
